@@ -15,6 +15,9 @@ export interface ProjectItem {
   techStack: string[];
   demoUrl?: string;
   githubUrl?: string;
+  // Optional: drop an .mp4 in public/videos/ and set videoUrl to play it inside the 3D PC monitor
+  videoUrl?: string;
+  posterUrl?: string;
 }
 
 export interface DoorSpec {

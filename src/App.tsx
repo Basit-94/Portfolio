@@ -4,7 +4,7 @@ import { EditorialHeader } from './components/EditorialHeader';
 import { PullCord } from './components/PullCord';
 import { EditorialHero } from './components/EditorialHero';
 import { DoorsSection } from './components/DoorsSection';
-import { DoorWorkModal } from './components/DoorWorkModal';
+import { DoorRoomPage } from './components/DoorRoomPage';
 import { StoryTimeline } from './components/StoryTimeline';
 import { SkillIndex } from './components/SkillIndex';
 import { EditorialFooter } from './components/EditorialFooter';
@@ -79,6 +79,13 @@ export function App() {
     setActiveDoor(doorId);
   };
 
+  const handleBackToDoors = useCallback(() => {
+    setActiveDoor(null);
+    setTimeout(() => {
+      document.getElementById('works')?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  }, []);
+
   const scrollToWorks = () => {
     document.getElementById('works')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -92,49 +99,53 @@ export function App() {
       {/* Stacked Discipline Pill Loader */}
       <PageLoader onComplete={handleLoaderDone} />
 
-      {/* Minimal Editorial Header + Live Kolkata Time */}
-      <EditorialHeader
-        onSelectDoor={handleSelectDoor}
-        onOpenContact={() => setContactOpen(true)}
-        onOpenTerminal={() => setTerminalOpen(true)}
-      />
-
-      {/* Hanging Pull-Cord Light/Dark Switch */}
+      {/* Hanging Pull-Cord Light/Dark Switch (persistent everywhere) */}
       <PullCord theme={theme} onToggleTheme={toggleTheme} />
 
-      <main>
-        {/* Editorial Hero with 3D Flip Calendar & Console Centerpiece */}
-        <EditorialHero
-          onOpenHire={() => setHireOpen(true)}
+      {activeDoor ? (
+        /* Full Inside-the-Door Room Page with 3D PC Monitors & Stacked Cards */
+        <DoorRoomPage
+          doorId={activeDoor}
+          onBack={handleBackToDoors}
+          onSwitchDoor={(d) => setActiveDoor(d)}
           onOpenTerminal={() => setTerminalOpen(true)}
-          onScrollToWorks={scrollToWorks}
         />
+      ) : (
+        <>
+          {/* Minimal Editorial Header + Live Kolkata Time */}
+          <EditorialHeader
+            onSelectDoor={handleSelectDoor}
+            onOpenContact={() => setContactOpen(true)}
+            onOpenTerminal={() => setTerminalOpen(true)}
+          />
 
-        {/* Arched Fluted Doors Section */}
-        <DoorsSection onSelectDoor={handleSelectDoor} />
+          <main>
+            {/* Editorial Hero with 3D Flip Calendar & Console Centerpiece */}
+            <EditorialHero
+              onOpenHire={() => setHireOpen(true)}
+              onOpenTerminal={() => setTerminalOpen(true)}
+              onScrollToWorks={scrollToWorks}
+            />
 
-        {/* Sticky Rolling-Odometer Story Timeline */}
-        <StoryTimeline />
+            {/* Pinned Scroll/Slide Doors Corridor with Opening Walk-Through */}
+            <DoorsSection onEnterDoor={handleSelectDoor} />
 
-        {/* Editorial Skill Index */}
-        <SkillIndex />
-      </main>
+            {/* Sticky Rolling-Odometer Story Timeline */}
+            <StoryTimeline />
 
-      {/* Dark Charcoal Editorial Footer + Circular Back-to-Top */}
-      <EditorialFooter
-        onOpenHire={() => setHireOpen(true)}
-        onOpenContact={() => setContactOpen(true)}
-        onOpenTerminal={() => setTerminalOpen(true)}
-        onSelectDoor={handleSelectDoor}
-      />
+            {/* Editorial Skill Index */}
+            <SkillIndex />
+          </main>
 
-      {/* Case-Study Drawer Behind Each Door */}
-      <DoorWorkModal
-        doorId={activeDoor}
-        onClose={() => setActiveDoor(null)}
-        onSwitchDoor={(d) => setActiveDoor(d)}
-        onOpenTerminal={() => setTerminalOpen(true)}
-      />
+          {/* Dark Charcoal Editorial Footer + Circular Back-to-Top */}
+          <EditorialFooter
+            onOpenHire={() => setHireOpen(true)}
+            onOpenContact={() => setContactOpen(true)}
+            onOpenTerminal={() => setTerminalOpen(true)}
+            onSelectDoor={handleSelectDoor}
+          />
+        </>
+      )}
 
       {/* Multi-step Hire Me Modal */}
       <HireModal isOpen={hireOpen} onClose={() => setHireOpen(false)} />
