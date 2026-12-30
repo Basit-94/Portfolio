@@ -115,11 +115,11 @@ export const DOORS: DoorSpec[] = [
     spillColor: 'rgba(138, 86, 114, 0.32)',
     tagline: 'Fast, Accessible Web Products End to End',
     description:
-      'Clean React & TypeScript interfaces backed by strict API contracts, thoughtful interaction design, and reliable deployment pipelines.',
+      'Clean React, Next.js & TypeScript products backed by real databases, thoughtful interaction design, and reliable edge deployments.',
     highlights: [
-      'React 19, TypeScript, Tailwind CSS & Vite',
+      'ForeverInvites (foreverinvites.in) — live SaaS builder',
+      'Next.js, React 19, TypeScript, Drizzle ORM & Cloudflare',
       'Aura-Attendance real-time REST logging engine',
-      'Mobile-first editorial UX with tactile micro-motion',
     ],
   },
   {
@@ -220,6 +220,29 @@ export const PROJECTS: ProjectItem[] = [
     ],
     techStack: ['TypeScript', 'Node.js', 'System Architecture', 'AI / LLM'],
     githubUrl: 'https://github.com/Basit-94/RegDiff',
+  },
+  {
+    id: 'foreverinvites',
+    title: 'ForeverInvites — Wedding Website & E-Invite Builder',
+    subtitle: 'Full-Stack SaaS Platform · foreverinvites.in',
+    doorId: 'full-stack',
+    category: 'Full-Stack SaaS',
+    featured: true,
+    award: 'Live Production SaaS · foreverinvites.in',
+    metrics: 'Next.js • Drizzle ORM • LibSQL • Cloudflare Edge',
+    description:
+      'A full-stack wedding website and digital e-invitation platform where couples design interactive 3D invitations with live RSVP tracking, ceremony maps, timelines, music, and one-link WhatsApp sharing.',
+    longDescription:
+      'ForeverInvites (foreverinvites.in) empowers couples to build and publish luxury digital wedding invitations in minutes. It features a free core design studio with optional premium couture upgrades, a live visual canvas editor with mobile touch gestures, real-time RSVP tracking backed by Drizzle ORM & LibSQL, Google Maps venue directions, background music integration, and automated QA scripts deployed on Cloudflare Workers.',
+    architecturePoints: [
+      'Interactive visual canvas studio with drag/touch mobile gestures and live copy persistence.',
+      'Real-time RSVP tracking and invitation management powered by Drizzle ORM & LibSQL.',
+      'Cinematic 3D invitation reveals with Framer Motion, Lenis smooth scroll, and background audio.',
+      'Deployed at the edge using OpenNext + Cloudflare Workers with automated dark-mode & SEO test suites.',
+    ],
+    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Drizzle ORM', 'LibSQL', 'Cloudflare'],
+    demoUrl: 'https://foreverinvites.in',
+    githubUrl: 'https://github.com/Basit-94/wedding-e-invitation',
   },
   {
     id: 'aura-attendance',

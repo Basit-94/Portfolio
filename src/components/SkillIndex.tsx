@@ -1,7 +1,20 @@
 import React from 'react';
-import { SKILL_GROUPS } from '../data/portfolioData';
+import { ArrowUpRight } from 'lucide-react';
+import { SKILL_GROUPS, type DoorId } from '../data/portfolioData';
+import { soundManager } from '../utils/audio';
 
-export const SkillIndex: React.FC = () => {
+interface SkillIndexProps {
+  onSelectDoor: (doorId: Exclude<DoorId, 'terminal'>) => void;
+}
+
+const GROUP_TO_DOOR: Record<string, Exclude<DoorId, 'terminal'>> = {
+  backend: 'backend',
+  fullstack: 'full-stack',
+  'data-ai': 'ai-systems',
+  'cloud-cs': 'algorithms',
+};
+
+export const SkillIndex: React.FC<SkillIndexProps> = ({ onSelectDoor }) => {
   return (
     <section
       id="skills"
@@ -18,43 +31,60 @@ export const SkillIndex: React.FC = () => {
             </h2>
           </div>
           <p className="text-sm text-[var(--muted)] max-w-md leading-relaxed">
-            From Spring Boot internals and distributed concurrency to tactile React frontends and algorithmic problem solving.
+            Click any skill track to open its dedicated page with projects, architecture, and live previews.
           </p>
         </div>
 
         <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-          {SKILL_GROUPS.map((group) => (
-            <div
-              key={group.id}
-              className="py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start group"
-            >
-              <div className="lg:col-span-4 flex items-start gap-5">
-                <span className="text-xs font-mono text-[var(--muted)] pt-1.5 tabular-nums">
-                  {group.index}
-                </span>
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-semibold text-[var(--fg)] tracking-tight group-hover:text-[var(--accent)] transition-colors">
-                    {group.title}
-                  </h3>
-                  <span className="inline-block mt-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
-                    {group.badge}
+          {SKILL_GROUPS.map((group) => {
+            const targetDoor = GROUP_TO_DOOR[group.id] ?? 'full-stack';
+            return (
+              <div
+                key={group.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  soundManager.playClick();
+                  onSelectDoor(targetDoor);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    soundManager.playClick();
+                    onSelectDoor(targetDoor);
+                  }
+                }}
+                className="py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4b475] rounded-xl transition-colors"
+              >
+                <div className="lg:col-span-4 flex items-start gap-5">
+                  <span className="text-xs font-mono text-[var(--muted)] pt-1.5 tabular-nums">
+                    {group.index}
                   </span>
+                  <div>
+                    <h3 className="text-xl sm:text-2xl font-semibold text-[var(--fg)] tracking-tight group-hover:text-[var(--accent)] transition-colors flex items-center gap-2">
+                      <span>{group.title}</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    </h3>
+                    <span className="inline-block mt-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
+                      {group.badge} · Open page →
+                    </span>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {group.items.map((item) => (
+                    <div
+                      key={item.name}
+                      className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5 transition-colors group-hover:border-[var(--accent)]/40"
+                    >
+                      <p className="text-sm font-semibold text-[var(--fg)]">{item.name}</p>
+                      <p className="text-xs text-[var(--muted)] mt-0.5 font-mono">{item.detail}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
-
-              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {group.items.map((item) => (
-                  <div
-                    key={item.name}
-                    className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5 transition-colors hover:border-[var(--accent)]/50"
-                  >
-                    <p className="text-sm font-semibold text-[var(--fg)]">{item.name}</p>
-                    <p className="text-xs text-[var(--muted)] mt-0.5 font-mono">{item.detail}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

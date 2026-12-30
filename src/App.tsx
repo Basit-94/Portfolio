@@ -16,6 +16,14 @@ import { soundManager } from './utils/audio';
 
 type WorkDoorId = Exclude<DoorId, 'terminal'>;
 
+const VALID_ROOM_ROUTES: WorkDoorId[] = ['ai-systems', 'full-stack', 'backend', 'algorithms'];
+
+function getDoorFromPath(): WorkDoorId | null {
+  if (typeof window === 'undefined') return null;
+  const slug = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  return VALID_ROOM_ROUTES.includes(slug as WorkDoorId) ? (slug as WorkDoorId) : null;
+}
+
 export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window !== 'undefined') {
@@ -25,11 +33,29 @@ export function App() {
     return 'light';
   });
 
-  const [activeDoor, setActiveDoor] = useState<WorkDoorId | null>(null);
+  const [activeDoor, setActiveDoor] = useState<WorkDoorId | null>(() => getDoorFromPath());
+  const [skipLoader] = useState<boolean>(() => getDoorFromPath() !== null);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [hireOpen, setHireOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [, setLoaded] = useState(false);
+
+  // Sync browser Back/Forward buttons with active room route
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveDoor(getDoorFromPath());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateToDoor = useCallback((doorId: WorkDoorId) => {
+    const path = `/${doorId}`;
+    if (window.location.pathname !== path) {
+      window.history.pushState({ doorId }, '', path);
+    }
+    setActiveDoor(doorId);
+  }, []);
 
   // Sync theme class + theme-color meta tag
   useEffect(() => {
@@ -76,10 +102,13 @@ export function App() {
       setTerminalOpen(true);
       return;
     }
-    setActiveDoor(doorId);
+    navigateToDoor(doorId);
   };
 
   const handleBackToDoors = useCallback(() => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
     setActiveDoor(null);
     setTimeout(() => {
       document.getElementById('works')?.scrollIntoView({ behavior: 'smooth' });
@@ -96,8 +125,8 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] font-sans relative">
-      {/* Stacked Discipline Pill Loader */}
-      <PageLoader onComplete={handleLoaderDone} />
+      {/* Stacked Discipline Pill Loader (only on home landing) */}
+      {!skipLoader && <PageLoader onComplete={handleLoaderDone} />}
 
       {/* Hanging Pull-Cord Light/Dark Switch (persistent everywhere) */}
       <PullCord theme={theme} onToggleTheme={toggleTheme} />
@@ -107,7 +136,7 @@ export function App() {
         <DoorRoomPage
           doorId={activeDoor}
           onBack={handleBackToDoors}
-          onSwitchDoor={(d) => setActiveDoor(d)}
+          onSwitchDoor={navigateToDoor}
           onOpenTerminal={() => setTerminalOpen(true)}
         />
       ) : (
@@ -133,8 +162,8 @@ export function App() {
             {/* Sticky Rolling-Odometer Story Timeline */}
             <StoryTimeline />
 
-            {/* Editorial Skill Index */}
-            <SkillIndex />
+            {/* Editorial Skill Index (each row opens its dedicated page) */}
+            <SkillIndex onSelectDoor={navigateToDoor} />
           </main>
 
           {/* Dark Charcoal Editorial Footer + Circular Back-to-Top */}

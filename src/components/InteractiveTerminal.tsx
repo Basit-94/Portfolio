@@ -29,6 +29,7 @@ const KNOWN_COMMANDS = [
   'contact',
   'theme',
   'open wapsi',
+  'open foreverinvites',
   'open regdiff',
   'open leetcode',
   'sudo hire basit',
@@ -327,6 +328,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         const target = args[1];
         const map: Record<string, string> = {
           wapsi: PROFILE.wapsiUrl,
+          foreverinvites: 'https://foreverinvites.in',
           regdiff: 'https://github.com/Basit-94/RegDiff',
           leetcode: PROFILE.leetcode,
           github: PROFILE.github,

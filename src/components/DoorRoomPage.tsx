@@ -121,6 +121,52 @@ const MonitorScreenPreview: React.FC<{ project: ProjectItem }> = ({ project }) =
     );
   }
 
+  if (project.id === 'foreverinvites') {
+    return (
+      <div className="w-full h-full bg-[#faf6f1] text-[#2b211c] p-4 sm:p-5 flex flex-col justify-between font-sans">
+        <div className="flex items-center justify-between border-b border-[#2b211c]/10 pb-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#b8864b]" />
+            <span className="text-[11px] font-bold tracking-wide">FOREVER INVITES</span>
+          </div>
+          <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-[#b8864b]/15 text-[#7d5728]">
+            foreverinvites.in
+          </span>
+        </div>
+
+        <div className="text-center space-y-2 my-auto px-2">
+          <p className="text-[9px] uppercase tracking-[0.22em] text-[#8a7060]">
+            Together with their families
+          </p>
+          <p className="text-xl sm:text-2xl font-semibold tracking-tight text-[#2b211c]">
+            Aarav &amp; Meera
+          </p>
+          <p className="text-[10px] text-[#6d584b]">
+            3D Reveal · Live RSVP · Google Maps · Music
+          </p>
+          <div className="inline-flex items-center gap-1.5 mt-1 px-3 py-1 rounded-full bg-[#2b211c] text-[#faf6f1] text-[9px] font-semibold">
+            <span>Share on WhatsApp →</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#2b211c]/10 font-mono text-[9px]">
+          <div className="p-1.5 rounded-lg bg-[#efe7de]">
+            <div className="text-[#8a7060]">STUDIO</div>
+            <div className="font-bold text-[#2b211c]">Canvas Editor</div>
+          </div>
+          <div className="p-1.5 rounded-lg bg-[#efe7de]">
+            <div className="text-[#8a7060]">DATA</div>
+            <div className="font-bold text-[#2b211c]">Drizzle + DB</div>
+          </div>
+          <div className="p-1.5 rounded-lg bg-[#efe7de]">
+            <div className="text-[#8a7060]">DEPLOY</div>
+            <div className="font-bold text-[#2b211c]">Edge Worker</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (project.id === 'aura-attendance') {
     return (
       <div className="w-full h-full bg-[#171216] text-[#ece8e4] p-4 sm:p-5 flex flex-col justify-between font-sans">
