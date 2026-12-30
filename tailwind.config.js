@@ -8,37 +8,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        cyber: {
-          dark: '#080c14',
-          card: '#0f1626',
-          border: '#1f293d',
-          accent: '#00f2fe',
-          neon: '#4facfe',
-          emerald: '#10b981',
-          purple: '#8b5cf6',
-          amber: '#f59e0b',
-        }
+        stonebg: '#e8e4e0',
+        stoneink: '#1a1818',
+        stonemuted: '#857878',
+        stonesurface: '#ded8d4',
+        stoneline: '#d5cdca',
+        brass: '#d4b475',
+        door: {
+          navy: '#22304a',
+          plum: '#4a3540',
+          sage: '#7a8670',
+          terra: '#a4552c',
+          secret: '#262523',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
+        sans: ['Onest', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
       },
-      animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        glow: {
-          '0%': { boxShadow: '0 0 15px rgba(0, 242, 254, 0.3)' },
-          '100%': { boxShadow: '0 0 30px rgba(0, 242, 254, 0.7)' },
-        }
-      }
     },
   },
   plugins: [],
-}
+};

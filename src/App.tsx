@@ -1,17 +1,23 @@
-import { useState, useEffect } from 'react';
-import { NetworkCanvas } from './components/NetworkCanvas';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { Projects } from './components/Projects';
-import { SkillsMatrix } from './components/SkillsMatrix';
-import { ExperienceTimeline } from './components/ExperienceTimeline';
-import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
+import { useCallback, useEffect, useState } from 'react';
+import { PageLoader } from './components/PageLoader';
+import { EditorialHeader } from './components/EditorialHeader';
+import { PullCord } from './components/PullCord';
+import { EditorialHero } from './components/EditorialHero';
+import { DoorsSection } from './components/DoorsSection';
+import { DoorWorkModal } from './components/DoorWorkModal';
+import { StoryTimeline } from './components/StoryTimeline';
+import { SkillIndex } from './components/SkillIndex';
+import { EditorialFooter } from './components/EditorialFooter';
+import { HireModal } from './components/HireModal';
+import { ContactModal } from './components/ContactModal';
 import { InteractiveTerminal } from './components/InteractiveTerminal';
+import { type DoorId } from './data/portfolioData';
 import { soundManager } from './utils/audio';
 
+type WorkDoorId = Exclude<DoorId, 'terminal'>;
+
 export function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('portfolio-theme');
       if (saved === 'light' || saved === 'dark') return saved;
@@ -19,9 +25,13 @@ export function App() {
     return 'light';
   });
 
-  const [terminalOpen, setTerminalOpen] = useState<boolean>(false);
+  const [activeDoor, setActiveDoor] = useState<WorkDoorId | null>(null);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [hireOpen, setHireOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [, setLoaded] = useState(false);
 
-  // Sync theme with document element
+  // Sync theme class + theme-color meta tag
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -30,61 +40,114 @@ export function App() {
       root.classList.remove('dark');
     }
     localStorage.setItem('portfolio-theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#1a1818' : '#e8e4e0');
+    }
   }, [theme]);
 
-  // Global hotkey Ctrl+K / Cmd+K to launch interactive terminal
+  const toggleTheme = useCallback(() => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => void;
+    };
+    if (doc.startViewTransition) {
+      doc.startViewTransition(() => setTheme(next));
+    } else {
+      setTheme(next);
+    }
+  }, [theme]);
+
+  // Global hotkey Ctrl+K / Cmd+K for Interactive Terminal
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         soundManager.playClick();
         setTerminalOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const handleSelectDoor = (doorId: DoorId) => {
+    if (doorId === 'terminal') {
+      setTerminalOpen(true);
+      return;
+    }
+    setActiveDoor(doorId);
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#070b12] text-slate-900 dark:text-slate-100 relative font-sans selection:bg-cyan-500 selection:text-black transition-colors duration-300">
-      {/* Background Interactive Mesh Canvas */}
-      <NetworkCanvas theme={theme} />
+  const scrollToWorks = () => {
+    document.getElementById('works')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
-      {/* Floating Island Navbar */}
-      <Navbar
-        theme={theme}
-        onToggleTheme={toggleTheme}
+  const handleLoaderDone = useCallback(() => {
+    setLoaded(true);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] font-sans relative">
+      {/* Stacked Discipline Pill Loader */}
+      <PageLoader onComplete={handleLoaderDone} />
+
+      {/* Minimal Editorial Header + Live Kolkata Time */}
+      <EditorialHeader
+        onSelectDoor={handleSelectDoor}
+        onOpenContact={() => setContactOpen(true)}
         onOpenTerminal={() => setTerminalOpen(true)}
       />
 
-      <main className="relative z-10">
-        {/* Hero Section */}
-        <Hero onOpenTerminal={() => setTerminalOpen(true)} />
+      {/* Hanging Pull-Cord Light/Dark Switch */}
+      <PullCord theme={theme} onToggleTheme={toggleTheme} />
 
-        {/* Curated Projects (Featuring Wapsi Top 250 / 13,000+) */}
-        <Projects />
+      <main>
+        {/* Editorial Hero with 3D Flip Calendar & Console Centerpiece */}
+        <EditorialHero
+          onOpenHire={() => setHireOpen(true)}
+          onOpenTerminal={() => setTerminalOpen(true)}
+          onScrollToWorks={scrollToWorks}
+        />
 
-        {/* Technical Competencies Matrix */}
-        <SkillsMatrix />
+        {/* Arched Fluted Doors Section */}
+        <DoorsSection onSelectDoor={handleSelectDoor} />
 
-        {/* Experience & Milestones Timeline */}
-        <ExperienceTimeline />
+        {/* Sticky Rolling-Odometer Story Timeline */}
+        <StoryTimeline />
 
-        {/* Direct Contact & Collaboration */}
-        <ContactSection />
+        {/* Editorial Skill Index */}
+        <SkillIndex />
       </main>
 
-      {/* Footer */}
-      <Footer />
+      {/* Dark Charcoal Editorial Footer + Circular Back-to-Top */}
+      <EditorialFooter
+        onOpenHire={() => setHireOpen(true)}
+        onOpenContact={() => setContactOpen(true)}
+        onOpenTerminal={() => setTerminalOpen(true)}
+        onSelectDoor={handleSelectDoor}
+      />
 
-      {/* Interactive Command Terminal */}
+      {/* Case-Study Drawer Behind Each Door */}
+      <DoorWorkModal
+        doorId={activeDoor}
+        onClose={() => setActiveDoor(null)}
+        onSwitchDoor={(d) => setActiveDoor(d)}
+        onOpenTerminal={() => setTerminalOpen(true)}
+      />
+
+      {/* Multi-step Hire Me Modal */}
+      <HireModal isOpen={hireOpen} onClose={() => setHireOpen(false)} />
+
+      {/* Direct Contact Modal */}
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+
+      {/* Upgraded Interactive Command Terminal (Ctrl+K) */}
       <InteractiveTerminal
         isOpen={terminalOpen}
         onClose={() => setTerminalOpen(false)}
+        onToggleTheme={toggleTheme}
+        onSelectDoor={(d) => setActiveDoor(d)}
       />
     </div>
   );
